@@ -31,7 +31,7 @@ $ contextkit init .
 
 ✨ Done! Token savings: 71.3% (4,487 → 1,288 tokens)
 ```
-
+ 
 **One command. Four formats. Zero duplication.**
 
 ## 🚀 Quick Start
@@ -296,5 +296,6 @@ The AI coding revolution is happening, but most teams are stuck in a messy reali
 ---
 
 **Built with ❤️ by developers who got tired of writing the same `.cursorrules` four times.**
-#   c o n t e x t k i t  
+#   c o n t e x t k i t 
+ 
  
