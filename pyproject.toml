@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextkit"
+version = "0.4.0"
+description = "Generate AI context (rules + docs + conventions) from your codebase for Cursor, Claude, Copilot, and Continue"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "contextkit" }
+]
+keywords = ["ai", "cursor", "claude", "copilot", "continue", "developer-tools", "codebase", "context"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+]
+dependencies = [
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+    "jinja2>=3.1.0",
+    "pyyaml>=6.0",
+    "watchdog>=3.0.0",
+    "tomli>=2.0.0; python_version < '3.11'",
+    "anthropic>=0.18.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+
+[project.scripts]
+contextkit = "contextkit.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/itsurge/contextkit"
+Issues = "https://github.com/itsurge/contextkit/issues"
+
+[tool.setuptools.packages.find]
+include = ["contextkit*"]
+exclude = ["tests*"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

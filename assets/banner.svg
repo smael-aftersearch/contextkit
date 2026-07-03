@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1e1b4b;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#312e81;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#a78bfa;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#60a5fa;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="400" fill="url(#bgGrad)" />
+
+  <!-- Decorative grid -->
+  <g opacity="0.1">
+    <line x1="0" y1="100" x2="1200" y2="100" stroke="white" stroke-width="1" />
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="white" stroke-width="1" />
+    <line x1="0" y1="300" x2="1200" y2="300" stroke="white" stroke-width="1" />
+    <line x1="300" y1="0" x2="300" y2="400" stroke="white" stroke-width="1" />
+    <line x1="600" y1="0" x2="600" y2="400" stroke="white" stroke-width="1" />
+    <line x1="900" y1="0" x2="900" y2="400" stroke="white" stroke-width="1" />
+  </g>
+
+  <!-- Main title -->
+  <text x="600" y="160" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="72" font-weight="bold" fill="url(#textGrad)">
+    contextkit
+  </text>
+
+  <!-- Subtitle -->
+  <text x="600" y="220" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="400" fill="white" opacity="0.9">
+    One command. Every AI tool. Zero duplication.
+  </text>
+
+  <!-- Description -->
+  <text x="600" y="270" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="300" fill="white" opacity="0.7">
+    Generate AI context (rules + docs + conventions) for Cursor, Claude, Copilot, and Continue
+  </text>
+
+  <!-- Stats badges -->
+  <g transform="translate(380, 320)">
+    <rect width="100" height="36" rx="18" fill="white" opacity="0.1" />
+    <text x="50" y="23" text-anchor="middle" font-family="monospace" font-size="14" fill="white">71% saved</text>
+  </g>
+  <g transform="translate(500, 320)">
+    <rect width="100" height="36" rx="18" fill="white" opacity="0.1" />
+    <text x="50" y="23" text-anchor="middle" font-family="monospace" font-size="14" fill="white">4 formats</text>
+  </g>
+  <g transform="translate(620, 320)">
+    <rect width="100" height="36" rx="18" fill="white" opacity="0.1" />
+    <text x="50" y="23" text-anchor="middle" font-family="monospace" font-size="14" fill="white">MIT license</text>
+  </g>
+  <g transform="translate(740, 320)">
+    <rect width="80" height="36" rx="18" fill="white" opacity="0.1" />
+    <text x="40" y="23" text-anchor="middle" font-family="monospace" font-size="14" fill="white">Python 3.10+</text>
+  </g>
+</svg>

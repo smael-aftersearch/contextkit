@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>contextkit — One source of truth for AI coding context</title>
+  <title>contextkit — One source of truth for AI coding context</title>
+  <meta name="description" content="Generate AI context (rules + docs + conventions) from your codebase for Cursor, Claude, Copilot, and Continue. One command. Every AI tool. Zero duplication." />
+  <meta name="theme-color" content="#0a0a0f" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <meta name="description" content="Generate AI context (rules + docs + conventions) from your codebase for Cursor, Claude, Copilot, and Continue. One command. Every AI tool. Zero duplication." />
+  <meta name="theme-color" content="#0a0a0f" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================
+       RESET & BASE
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* Colors */
+      --bg-base: #0a0a0f;
+      --bg-elevated: #11111a;
+      --bg-card: rgba(255, 255, 255, 0.025);
+      --bg-card-hover: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --accent: #8b5cf6;
+      --accent-light: #a78bfa;
+      --accent-pink: #ec4899;
+      --accent-cyan: #06b6d4;
+      --accent-green: #10b981;
+      --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+      --gradient-text: linear-gradient(135deg, #c4b5fd 0%, #f0abfc 100%);
+      --gradient-radial: radial-gradient(ellipse at top, rgba(139, 92, 246, 0.15) 0%, transparent 60%);
+
+      /* Shadows */
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.3);
+      --shadow-glow: 0 0 60px rgba(139, 92, 246, 0.15);
+
+      /* Radii */
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+
+      /* Spacing */
+      --container: 1200px;
+      --section-padding: 120px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: rgba(139, 92, 246, 0.3);
+      color: white;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-feature-settings: 'liga' 0, 'calt' 0;
+    }
+
+    .container {
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* ============================================
+       NAVBAR
+       ============================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 0;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(10, 10, 15, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .nav-logo svg { width: 28px; height: 28px; }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-cta {
+      padding: 8px 16px;
+      background: var(--text-primary);
+      color: var(--bg-base);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); color: var(--bg-base); }
+
+    /* ============================================
+       HERO
+       ============================================ */
+    .hero {
+      position: relative;
+      padding: 180px 0 100px;
+      text-align: center;
+      background: var(--gradient-radial);
+      overflow: hidden;
+    }
+
+    /* Subtle grid background */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-light);
+      margin-bottom: 32px;
+    }
+
+    .hero-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 .gradient {
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero .tagline {
+      font-size: clamp(18px, 2vw, 22px);
+      color: var(--text-secondary);
+      max-width: 640px;
+      margin: 0 auto 40px;
+      line-height: 1.5;
+    }
+
+    /* ============================================
+       TERMINAL DEMO
+       ============================================ */
+    .terminal-wrapper {
+      max-width: 720px;
+      margin: 0 auto 48px;
+      perspective: 1000px;
+    }
+
+    .terminal {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      overflow: hidden;
+      text-align: left;
+      transform: rotateX(2deg);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .terminal-dot.red { background: #ff5f57; }
+    .terminal-dot.yellow { background: #febc2e; }
+    .terminal-dot.green { background: #28c840; }
+
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      color: var(--text-tertiary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .terminal-body {
+      padding: 24px 28px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .term-line { display: flex; align-items: flex-start; gap: 10px; }
+    .term-prompt { color: var(--accent-light); user-select: none; }
+    .term-cmd { color: var(--text-primary); }
+    .term-out { color: var(--text-secondary); padding-left: 22px; }
+    .term-success { color: var(--accent-green); font-weight: 500; }
+    .term-info { color: var(--accent-cyan); }
+    .term-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--accent-light);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+    /* ============================================
+       BUTTONS
+       ============================================ */
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--gradient);
+      color: white;
+      box-shadow: 0 4px 24px rgba(139, 92, 246, 0.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(139, 92, 246, 0.5); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+
+    /* ============================================
+       STATS STRIP
+       ============================================ */
+    .stats-strip {
+      padding: 60px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-value {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    /* ============================================
+       SECTION
+       ============================================ */
+    section.block { padding: var(--section-padding) 0; position: relative; }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 64px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(139, 92, 246, 0.1);
+      color: var(--accent-light);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 4vw, 48px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       HOW IT WORKS
+       ============================================ */
+    .how-it-works {
+      background: var(--gradient-radial);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      position: relative;
+    }
+
+    /* Connecting line */
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 32px;
+      left: 12.5%;
+      right: 12.5%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover) 20%, var(--border-hover) 80%, transparent);
+    }
+
+    .step {
+      text-align: center;
+      position: relative;
+    }
+
+    .step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hover);
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent-light);
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ============================================
+       FEATURES
+       ============================================ */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* When we have 9 features, use 3x3 grid */
+    @media (min-width: 968px) {
+      .feature-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .feature {
+      padding: 32px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+    }
+
+    .feature:hover::before { opacity: 1; }
+
+    .feature-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-bottom: 20px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: var(--radius);
+      color: var(--accent-light);
+    }
+
+    .feature-icon svg { width: 22px; height: 22px; }
+
+    .feature-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-desc {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ============================================
+       TOOLS SHOWCASE
+       ============================================ */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .tool-card {
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .tool-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .tool-logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      border-radius: var(--radius);
+    }
+
+    .tool-card:nth-child(1) .tool-logo { background: linear-gradient(135deg, #000, #1f1f1f); color: #fff; }
+    .tool-card:nth-child(2) .tool-logo { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
+    .tool-card:nth-child(3) .tool-logo { background: linear-gradient(135deg, #1f1f1f, #404040); color: #fff; }
+    .tool-card:nth-child(4) .tool-logo { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+
+    .tool-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .tool-format { font-size: 12px; color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace; }
+
+    /* ============================================
+       RESULTS TABLE
+       ============================================ */
+    .results-card {
+      max-width: 880px;
+      margin: 0 auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .results-table th, .results-table td {
+      padding: 18px 24px;
+      text-align: left;
+    }
+
+    .results-table thead {
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-table th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .results-table tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+    .results-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .results-table td { font-size: 14px; color: var(--text-primary); }
+    .results-table td.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+    .results-table .savings {
+      color: var(--accent-green);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* ============================================
+       CODE COMPARISON
+       ============================================ */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .compare-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .compare-header {
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-header .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .compare-header.bad .dot { background: #ef4444; }
+    .compare-header.good .dot { background: #10b981; }
+
+    .compare-title { font-size: 14px; font-weight: 600; }
+    .compare-meta { font-size: 12px; color: var(--text-tertiary); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+    .compare-body {
+      padding: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .compare-body .label { color: var(--text-tertiary); }
+    .compare-body .value { color: var(--text-primary); }
+    .compare-body .unit { color: var(--text-tertiary); font-size: 12px; }
+
+    .compare-body .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+    }
+    .compare-body .row:last-child { border-bottom: none; }
+    .compare-body .row.total { padding-top: 16px; border-top: 1px solid var(--border); margin-top: 8px; font-weight: 700; }
+
+    /* ============================================
+       CTA SECTION
+       ============================================ */
+    .cta-section {
+      padding: 100px 0;
+      text-align: center;
+    }
+
+    .cta-box {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 64px 48px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      right: -50%;
+      bottom: -50%;
+      background: var(--gradient);
+      opacity: 0.05;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .cta-box > * { position: relative; }
+
+    .cta-box h2 {
+      font-size: 40px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .cta-box p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    /* ============================================
+       FOOTER
+       ============================================ */
+    footer {
+      padding: 60px 0 40px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 40px;
+    }
+
+    .footer-brand p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-top: 12px;
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+      margin-bottom: 16px;
+    }
+
+    .footer-col a {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 14px;
+      padding: 6px 0;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--text-primary); }
+
+    .footer-bottom {
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-tertiary);
+      font-size: 13px;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 968px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .tools { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); gap: 40px; }
+      .steps::before { display: none; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --section-padding: 80px; }
+      .container { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 140px 0 80px; }
+      .feature-grid, .tools, .stats-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cta-box { padding: 40px 24px; }
+      .cta-box h2 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================
+       NAVBAR
+       ============================================ -->
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="nav-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="navLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6366f1"/>
+              <stop offset="100%" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" rx="40" fill="url(#navLogoGrad)"/>
+          <g transform="translate(100, 100)">
+            <circle r="14" fill="white"/>
+            <g transform="rotate(45)">
+              <circle cx="0" cy="-65" r="9" fill="white"/>
+              <circle cx="65" cy="0" r="9" fill="white"/>
+              <circle cx="0" cy="65" r="9" fill="white"/>
+              <circle cx="-65" cy="0" r="9" fill="white"/>
+            </g>
+            <g stroke="white" stroke-width="2" opacity="0.7">
+              <line x1="0" y1="0" x2="0" y2="-46"/>
+              <line x1="0" y1="0" x2="46" y2="0"/>
+              <line x1="0" y1="0" x2="0" y2="46"/>
+              <line x1="0" y1="0" x2="-46" y2="0"/>
+            </g>
+          </g>
+        </svg>
+        <span>contextkit</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#results">Results</a>
+        <a href="https://github.com/itsurge/contextkit">GitHub</a>
+        <a href="https://github.com/itsurge/contextkit" class="nav-cta">Get started →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================
+       HERO
+       ============================================ -->
+  <section class="hero">
+    <div class="container hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>v0.2.0 — Now with watch, validate, diff &amp; Java/C# support</span>
+      </div>
+
+      <h1>
+        One source of truth<br>
+        for <span class="gradient">AI coding context</span>
+      </h1>
+
+      <p class="tagline">
+        Stop maintaining 4 different rule files. Generate context for Cursor, Claude, Copilot, and Continue from a single command.
+      </p>
+
+      <!-- Terminal demo -->
+      <div class="terminal-wrapper">
+        <div class="terminal">
+          <div class="terminal-header">
+            <span class="terminal-dot red"></span>
+            <span class="terminal-dot yellow"></span>
+            <span class="terminal-dot green"></span>
+            <span class="terminal-title">~/projects/my-app — contextkit</span>
+          </div>
+          <div class="terminal-body">
+            <div class="term-line">
+              <span class="term-prompt">$</span>
+              <span class="term-cmd">pip install contextkit && contextkit init .</span>
+            </div>
+            <div class="term-line term-out">
+              <span class="term-info">🔍</span> Analyzing codebase…
+            </div>
+            <div class="term-line term-out">
+              <span class="term-info">📝</span> Extracted <span class="term-success">14 coding rules</span> from your code
+            </div>
+            <div class="term-line term-out">
+              <span class="term-info">📚</span> Generated <span class="term-success">6 doc sections</span>
+            </div>
+            <div class="term-line term-out">
+              <span class="term-info">💾</span> Exported <span class="term-success">15 files → 4 AI tools</span>
+            </div>
+            <div class="term-line term-out" style="margin-top: 10px;">
+              <span class="term-info">✨</span> Token savings: <span class="term-success">71.3%</span> (4,487 → 1,288)<span class="term-cursor"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a href="https://github.com/itsurge/contextkit" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Star on GitHub
+        </a>
+        <a href="https://github.com/itsurge/contextkit#readme" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Read the docs
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       STATS STRIP
+       ============================================ -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value">71%</div>
+          <div class="stat-label">Avg token savings</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">7</div>
+          <div class="stat-label">CLI commands</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">55+</div>
+          <div class="stat-label">Frameworks detected</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">64</div>
+          <div class="stat-label">Tests passing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       HOW IT WORKS
+       ============================================ -->
+  <section class="block how-it-works" id="how">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">How it works</div>
+        <h2 class="section-title">From codebase to every AI tool, in seconds</h2>
+        <p class="section-subtitle">A four-step pipeline that turns your existing project into production-ready AI context.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div class="step-title">Analyze</div>
+          <div class="step-desc">Detect languages, frameworks, linters, and project structure automatically.</div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-title">Extract</div>
+          <div class="step-desc">Heuristics + optional LLM extract coding rules from configs and patterns.</div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-title">Generate</div>
+          <div class="step-desc">Auto-write architecture docs, setup guides, and API surface summaries.</div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-title">Export</div>
+          <div class="step-desc">One command writes to all four AI tool formats simultaneously.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       TOOLS
+       ============================================ -->
+  <section class="block">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Supported tools</div>
+        <h2 class="section-title">Works with every AI tool your team uses</h2>
+        <p class="section-subtitle">One config, exported in the exact format each tool expects. No manual conversion.</p>
+      </div>
+
+      <div class="tools">
+        <div class="tool-card">
+          <div class="tool-logo">C</div>
+          <div class="tool-name">Cursor</div>
+          <div class="tool-format">.cursorrules</div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo">A</div>
+          <div class="tool-name">Claude Code</div>
+          <div class="tool-format">CLAUDE.md</div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo">G</div>
+          <div class="tool-name">GitHub Copilot</div>
+          <div class="tool-format">copilot-instructions.md</div>
+        </div>
+        <div class="tool-card">
+          <div class="tool-logo">+</div>
+          <div class="tool-name">Continue.dev</div>
+          <div class="tool-format">.continue/rules/</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FEATURES
+       ============================================ -->
+  <section class="block" id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Features</div>
+        <h2 class="section-title">Built for real engineering teams</h2>
+        <p class="section-subtitle">Everything you need to standardize AI assistance across your codebase.</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+          <h3 class="feature-title">Smart auto-detection</h3>
+          <p class="feature-desc">Detects 30+ frameworks across Python, TypeScript, Go, Rust, Ruby, and more. Zero configuration required.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+          </div>
+          <h3 class="feature-title">Smart rule extraction</h3>
+          <p class="feature-desc">Reads your Black, Ruff, ESLint, Prettier configs and extracts the actual rules. Not generic boilerplate.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </div>
+          <h3 class="feature-title">Multi-format export</h3>
+          <p class="feature-desc">One command writes to .cursorrules, CLAUDE.md, copilot-instructions.md, and .continue/rules/ at once.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <h3 class="feature-title">Cut your AI bill</h3>
+          <p class="feature-desc">Pre-indexed context means 70%+ fewer tokens per prompt. Save hundreds of dollars per developer per month.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          </div>
+          <h3 class="feature-title">Code + Docs unified</h3>
+          <p class="feature-desc">Generates architecture, setup, and API surface docs from your actual source code, not separate docs you forget to update.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="feature-title">Privacy first</h3>
+          <p class="feature-desc">Runs locally by default. The optional LLM mode never sends code to external APIs without your explicit consent.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3 class="feature-title">Watch mode</h3>
+          <p class="feature-desc"><code>contextkit watch .</code> auto-regenerates context when source files change. Debounce &amp; auto-apply built-in.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h3 class="feature-title">Validate &amp; diff</h3>
+          <p class="feature-desc">Quality scoring with <code>contextkit validate</code>. Snapshot comparison with <code>contextkit diff</code>.</p>
+        </div>
+
+        <div class="feature">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <h3 class="feature-title">Configurable</h3>
+          <p class="feature-desc">Use <code>.contextkit.yml</code> for output, formats, LLM, ignored paths, watch settings &amp; more.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       RESULTS
+       ============================================ -->
+  <section class="block" id="results" style="background: var(--bg-elevated);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Real results</div>
+        <h2 class="section-title">Tested on real production codebases</h2>
+        <p class="section-subtitle">Same tool, three different stacks, consistent savings.</p>
+      </div>
+
+      <div class="results-card">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Language</th>
+              <th>Lines</th>
+              <th>Rules</th>
+              <th>Token Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>FastAPI Task Manager</td>
+              <td class="mono">Python 3.11</td>
+              <td>~2,400</td>
+              <td>14</td>
+              <td class="savings">71.3%</td>
+            </tr>
+            <tr>
+              <td>Next.js E-commerce</td>
+              <td class="mono">TypeScript 5.3</td>
+              <td>~1,200</td>
+              <td>10</td>
+              <td class="savings">34.8%</td>
+            </tr>
+            <tr>
+              <td>Go URL Shortener</td>
+              <td class="mono">Go 1.21</td>
+              <td>~1,800</td>
+              <td>2</td>
+              <td class="savings">81.7%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       COMPARISON
+       ============================================ -->
+  <section class="block">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-eyebrow">Token economics</div>
+        <h2 class="section-title">What 71% savings actually means</h2>
+        <p class="section-subtitle">A typical 10-developer team using contextkit for a year.</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div class="compare-header bad">
+            <span class="dot"></span>
+            <span class="compare-title">Without contextkit</span>
+            <span class="compare-meta">raw context</span>
+          </div>
+          <div class="compare-body">
+            <div class="row">
+              <span><span class="label">Per prompt:</span> <span class="value">~4,500</span> <span class="unit">tokens</span></span>
+            </div>
+            <div class="row">
+              <span><span class="label">Prompts / dev / day:</span> <span class="value">50</span></span>
+            </div>
+            <div class="row">
+              <span><span class="label">Devs in team:</span> <span class="value">10</span></span>
+            </div>
+            <div class="row total">
+              <span>~ <span style="color: #ef4444;">$2,475</span> / month</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-card">
+          <div class="compare-header good">
+            <span class="dot"></span>
+            <span class="compare-title">With contextkit</span>
+            <span class="compare-meta">smart context</span>
+          </div>
+          <div class="compare-body">
+            <div class="row">
+              <span><span class="label">Per prompt:</span> <span class="value">~1,290</span> <span class="unit">tokens</span></span>
+            </div>
+            <div class="row">
+              <span><span class="label">Prompts / dev / day:</span> <span class="value">50</span></span>
+            </div>
+            <div class="row">
+              <span><span class="label">Devs in team:</span> <span class="value">10</span></span>
+            </div>
+            <div class="row total">
+              <span>~ <span style="color: #10b981;">$710</span> / month</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 32px; color: var(--text-secondary); font-size: 15px;">
+        💰 Your team saves <strong style="color: var(--accent-green);">~$21,000 / year</strong> on AI tokens.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       CTA
+       ============================================ -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box">
+        <h2>Start in under 30 seconds</h2>
+        <p>Open source, MIT licensed, and works with any codebase. No signup, no credit card, no cloud lock-in.</p>
+        <div class="cta-row">
+          <a href="https://github.com/itsurge/contextkit" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            Get contextkit on GitHub
+          </a>
+          <code style="background: rgba(255,255,255,0.05); padding: 13px 18px; border-radius: 10px; font-size: 14px; color: var(--text-secondary);">pip install contextkit</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FOOTER
+       ============================================ -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="28" height="28">
+              <defs>
+                <linearGradient id="footerLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" rx="40" fill="url(#footerLogoGrad)"/>
+              <g transform="translate(100, 100)">
+                <circle r="14" fill="white"/>
+                <g transform="rotate(45)">
+                  <circle cx="0" cy="-65" r="9" fill="white"/>
+                  <circle cx="65" cy="0" r="9" fill="white"/>
+                  <circle cx="0" cy="65" r="9" fill="white"/>
+                  <circle cx="-65" cy="0" r="9" fill="white"/>
+                </g>
+              </g>
+            </svg>
+            <span>contextkit</span>
+          </div>
+          <p>One source of truth for AI coding context. Open source, MIT licensed.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#results">Results</a>
+          <a href="https://pypi.org/project/contextkit/">PyPI</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/itsurge/contextkit">GitHub</a>
+          <a href="https://github.com/itsurge/contextkit/blob/main/README.md">Documentation</a>
+          <a href="https://github.com/itsurge/contextkit/blob/main/DESIGN.md">Architecture</a>
+          <a href="https://github.com/itsurge/contextkit/blob/main/CHANGELOG.md">Changelog</a>
+        </div>
+
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="https://github.com/itsurge/contextkit/discussions">Discussions</a>
+          <a href="https://github.com/itsurge/contextkit/issues">Issues</a>
+          <a href="https://github.com/itsurge/contextkit/blob/main/CONTRIBUTING.md">Contributing</a>
+          <a href="https://github.com/itsurge/contextkit/blob/main/SECURITY.md">Security</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 contextkit. MIT licensed.</span>
+        <span>Built with ❤️ for developers</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

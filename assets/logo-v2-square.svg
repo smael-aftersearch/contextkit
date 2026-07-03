@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1" />
+      <stop offset="100%" style="stop-color="#8b5cf6" />
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color="#3b82f6" />
+      <stop offset="100%" style="stop-color="#06b6d4" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded square with gradient -->
+  <rect width="200" height="200" rx="40" fill="url(#grad1)" />
+
+  <!-- Inner content area -->
+  <g transform="translate(100, 100)">
+    <!-- Outer ring -->
+    <circle cx="0" cy="0" r="65" fill="none" stroke="white" stroke-width="2" opacity="0.3" />
+
+    <!-- Inner ring -->
+    <circle cx="0" cy="0" r="45" fill="none" stroke="white" stroke-width="2" opacity="0.5" />
+
+    <!-- Central node (representing your codebase) -->
+    <circle cx="0" cy="0" r="14" fill="white" />
+
+    <!-- Inner pattern -->
+    <circle cx="0" cy="0" r="6" fill="url(#grad1)" />
+
+    <!-- 4 AI tool nodes (Cursor, Claude, Copilot, Continue) -->
+    <g transform="rotate(45)">
+      <circle cx="0" cy="-65" r="9" fill="white" />
+      <circle cx="65" cy="0" r="9" fill="white" />
+      <circle cx="0" cy="65" r="9" fill="white" />
+      <circle cx="-65" cy="0" r="9" fill="white" />
+    </g>
+
+    <!-- Connection lines from center to each tool -->
+    <g stroke="white" stroke-width="2" opacity="0.7">
+      <line x1="0" y1="0" x2="0" y2="-46" />
+      <line x1="0" y1="0" x2="46" y2="0" />
+      <line x1="0" y1="0" x2="0" y2="46" />
+      <line x1="0" y1="0" x2="-46" y2="0" />
+    </g>
+
+    <!-- Connections between tools -->
+    <g stroke="white" stroke-width="1.5" opacity="0.4" stroke-dasharray="2,2">
+      <line x1="0" y1="-65" x2="65" y2="0" />
+      <line x1="65" y1="0" x2="0" y2="65" />
+      <line x1="0" y1="65" x2="-65" y2="0" />
+      <line x1="-65" y1="0" x2="0" y2="-65" />
+    </g>
+  </g>
+</svg>
