@@ -296,3 +296,5 @@ The AI coding revolution is happening, but most teams are stuck in a messy reali
 ---
 
 **Built with ❤️ by developers who got tired of writing the same `.cursorrules` four times.**
+#   c o n t e x t k i t  
+ 
